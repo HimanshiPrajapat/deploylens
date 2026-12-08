@@ -26,3 +26,16 @@ def collect_system_info():
         "disk_usage_percent": disk.percent,
         "disk_total_gb": round(disk.total / (1024 ** 3), 2),
     }
+
+
+def get_health_status(usage_percent):
+    """Classify resource utilization."""
+
+    if usage_percent >= 90:
+        return "CRITICAL"
+
+    elif usage_percent >= 70:
+        return "WARNING"
+
+    return "HEALTHY"
+
