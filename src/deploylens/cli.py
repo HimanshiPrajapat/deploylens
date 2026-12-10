@@ -3,6 +3,7 @@ from deploylens.system import (
     collect_system_info,
     get_health_status,
 )
+from deploylens.network import check_tcp_port
 
 
 def main():
@@ -11,6 +12,9 @@ def main():
     print("\n========== DeployLens ==========")
     print("       SYSTEM HEALTH REPORT")
     print("================================")
+
+    # System diagnostics
+    print("\n[ SYSTEM DIAGNOSTICS ]")
 
     metrics = [
         ("CPU", "cpu_usage_percent"),
@@ -21,16 +25,33 @@ def main():
     for label, key in metrics:
         usage = info[key]
         status = get_health_status(usage)
-
         print(f"{label:15}: {usage:6.1f}% [{status}]")
 
-    print("--------------------------------")
+    # Network diagnostics
+    print("\n[ NETWORK DIAGNOSTICS ]")
+
+    network_checks = [
+        ("Localhost", "127.0.0.1", 5000),
+        ("PostgreSQL", "127.0.0.1", 5432),
+        ("Redis", "127.0.0.1", 6379),
+    ]
+
+    for name, host, port in network_checks:
+        reachable = check_tcp_port(host, port)
+
+        status = "REACHABLE" if reachable else "UNREACHABLE"
+
+        print(f"{name:15}: {host}:{port} [{status}]")
+
+    # System information
+    print("\n[ SYSTEM INFORMATION ]")
     print(f"Hostname        : {info['hostname']}")
     print(f"Operating System: {info['operating_system']}")
     print(f"OS Version      : {info['os_version']}")
     print(f"Total RAM       : {info['memory_total_gb']} GB")
     print(f"Total Disk      : {info['disk_total_gb']} GB")
-    print("================================")
+
+    print("\n================================")
 
 
 if __name__ == "__main__":
