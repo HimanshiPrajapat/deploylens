@@ -4,6 +4,7 @@ from deploylens.system import (
     get_health_status,
 )
 from deploylens.network import check_tcp_port
+from deploylens.services import check_systemd_service
 
 
 def main():
@@ -13,7 +14,7 @@ def main():
     print("       SYSTEM HEALTH REPORT")
     print("================================")
 
-    # System diagnostics
+    # 1. System diagnostics
     print("\n[ SYSTEM DIAGNOSTICS ]")
 
     metrics = [
@@ -27,23 +28,37 @@ def main():
         status = get_health_status(usage)
         print(f"{label:15}: {usage:6.1f}% [{status}]")
 
-    # Network diagnostics
+    # 2. Network diagnostics
     print("\n[ NETWORK DIAGNOSTICS ]")
 
     network_checks = [
-        ("Localhost", "127.0.0.1", 5000),
+        ("Application", "127.0.0.1", 5000),
         ("PostgreSQL", "127.0.0.1", 5432),
         ("Redis", "127.0.0.1", 6379),
     ]
 
     for name, host, port in network_checks:
         reachable = check_tcp_port(host, port)
-
         status = "REACHABLE" if reachable else "UNREACHABLE"
-
         print(f"{name:15}: {host}:{port} [{status}]")
 
-    # System information
+    # 3. systemd service diagnostics
+    print("\n[ SERVICE DIAGNOSTICS ]")
+
+    service_checks = [
+        "nginx",
+        "sshd",
+        "postgresql",
+    ]
+
+    for service_name in service_checks:
+        result = check_systemd_service(service_name)
+        print(
+            f"{service_name:15}: "
+            f"[{result['state'].upper()}]"
+        )
+
+    # 4. System information
     print("\n[ SYSTEM INFORMATION ]")
     print(f"Hostname        : {info['hostname']}")
     print(f"Operating System: {info['operating_system']}")
