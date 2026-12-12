@@ -5,7 +5,7 @@ from deploylens.system import (
 )
 from deploylens.network import check_tcp_port
 from deploylens.services import check_systemd_service
-
+from deploylens.permissions import check_file_permissions
 
 def main():
     info = collect_system_info()
@@ -68,6 +68,24 @@ def main():
 
     print("\n================================")
 
+    # 5. System information
+    print("\n[ FILE PERMISSIONS DIAGNOSTICS ]")
+
+    files_to_check = [
+        "README.md",
+        "requirements.txt",
+        "src/deploylens/cli.py",
+    ]
+
+    for file_path in files_to_check:
+        result = check_file_permissions(file_path)
+
+        print(f"\nFile: {file_path}")
+        print(f"  Exists     : {result['exists']}")
+        print(f"  Mode       : {result['mode'] or 'N/A'}")
+        print(f"  Readable   : {result['readable']}")
+        print(f"  Writable   : {result['writable']}")
+        print(f"  Executable : {result['executable']}")
 
 if __name__ == "__main__":
     main()
