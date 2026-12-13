@@ -1,4 +1,6 @@
 
+import argparse
+
 from deploylens.system import (
     collect_system_info,
     get_health_status,
@@ -6,8 +8,21 @@ from deploylens.system import (
 from deploylens.network import check_tcp_port
 from deploylens.services import check_systemd_service
 from deploylens.permissions import check_file_permissions
+from deploylens.logs import analyze_log_file
 
-def main():
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        description="DeployLens - System and Application Diagnostics"
+    )
+
+    parser.add_argument(
+        "--log-file",
+        help="Path to the application log file to analyze",
+    )
+
+    args = parser.parse_args(argv)
+
     info = collect_system_info()
 
     print("\n========== DeployLens ==========")
@@ -68,7 +83,7 @@ def main():
 
     print("\n================================")
 
-    # 5. System information
+    # 5. File permissions diagnostics
     print("\n[ FILE PERMISSIONS DIAGNOSTICS ]")
 
     files_to_check = [
@@ -86,6 +101,37 @@ def main():
         print(f"  Readable   : {result['readable']}")
         print(f"  Writable   : {result['writable']}")
         print(f"  Executable : {result['executable']}")
+
+    # 6. Application log analysis
+    print("\n[ APPLICATION LOG ANALYSIS ]")
+
+    if args.log_file:
+        result = analyze_log_file(args.log_file)
+
+        print(f"Log File       : {result['path']}")
+        print(f"File Exists    : {result['exists']}")
+        print(f"Total Lines    : {result['total_lines']}")
+        print(f"Critical Errors: {result['critical_count']}")
+        print(f"Errors         : {result['error_count']}")
+        print(f"Warnings       : {result['warning_count']}")
+
+        print("\nRecent Log Entries:")
+
+        if result["recent_entries"]:
+            for entry in result["recent_entries"]:
+                print(f"  {entry}")
+        else:
+            print("  No matching log entries found.")
+
+        print(f"\nLog Health     : [{result['status']}]")
+        print(f"Message        : {result['message']}")
+
+    else:
+        print("Log analysis skipped.")
+        print("Use --log-file <path> to analyze an application log.")
+
+    print("\n================================")
+
 
 if __name__ == "__main__":
     main()
