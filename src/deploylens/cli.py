@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from deploylens.logs import analyze_log_file
 from deploylens.network import check_tcp_port
 from deploylens.permissions import check_file_permissions
-from deploylens.reports import write_json_report
+from deploylens.reports import write_html_report, write_json_report
 from deploylens.services import check_systemd_service
 from deploylens.system import collect_system_info, get_health_status
 
@@ -205,6 +205,11 @@ def main(argv=None):
         metavar="PATH",
         help="Write the diagnostic report to a JSON file",
     )
+    parser.add_argument(
+        "--html-report",
+        metavar="PATH",
+        help="Write the diagnostic report to a standalone HTML file",
+    )
     args = parser.parse_args(argv)
 
     report = build_diagnostic_report(log_file=args.log_file)
@@ -217,6 +222,14 @@ def main(argv=None):
             print(f"\nFailed to write JSON report: {error}")
             return 1
         print(f"\nJSON report saved to: {output_path}")
+
+    if args.html_report:
+        try:
+            output_path = write_html_report(report, args.html_report)
+        except (OSError, TypeError, ValueError) as error:
+            print(f"\nFailed to write HTML report: {error}")
+            return 1
+        print(f"HTML report saved to: {output_path}")
 
     return 0
 

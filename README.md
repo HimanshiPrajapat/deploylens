@@ -10,6 +10,7 @@ DeployLens is a cross-platform Python diagnostic toolkit for DevOps engineers. I
 - **File permissions:** existence, read/write access, and POSIX permission mode where available.
 - **Application log analysis:** counts `CRITICAL`, `ERROR`, and `WARNING` entries and retains the most recent matching lines.
 - **JSON reports:** exports all collected diagnostic sections, a UTC generation timestamp, and an overall status.
+- **HTML reports:** creates a standalone, browser-readable dashboard with status indicators, tables, and application log details.
 
 ## Requirements
 
@@ -74,7 +75,21 @@ Generate a JSON report that also includes application log analysis:
 python -m deploylens.cli --log-file sample.log --json-report reports/deploylens-report.json
 ```
 
-The report's parent directory is created automatically. Existing report files at the specified destination are replaced. Generated files under `reports/` are ignored by Git by default.
+Generate a standalone HTML dashboard:
+
+```bash
+python -m deploylens.cli --html-report reports/deploylens-report.html
+```
+
+Generate both JSON and HTML reports from the same diagnostic run:
+
+```bash
+python -m deploylens.cli --log-file sample.log \
+  --json-report reports/deploylens-report.json \
+  --html-report reports/deploylens-report.html
+```
+
+The report's parent directory is created automatically. Existing report files at the specified destination are replaced. Generated files under `reports/` are ignored by Git by default. The HTML report is self-contained and can be opened directly in a browser; values from diagnostic output are HTML-escaped before rendering.
 
 ## JSON report structure
 
@@ -126,6 +141,7 @@ tests/
 ├── test_network.py
 ├── test_permissions.py
 ├── test_reports.py
+├── test_html_reports.py
 ├── test_services.py
 └── test_system.py
 ```

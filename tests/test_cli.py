@@ -123,3 +123,16 @@ def test_main_returns_error_when_report_cannot_be_written(
 
     assert exit_code == 1
     assert "Failed to write JSON report: permission denied" in capsys.readouterr().out
+
+
+def test_main_writes_html_report(tmp_path, mocked_diagnostics, monkeypatch, capsys):
+    output_path = tmp_path / "reports" / "deploylens.html"
+
+    exit_code = cli.main(["--html-report", str(output_path)])
+
+    assert exit_code == 0
+    assert output_path.exists()
+    content = output_path.read_text(encoding="utf-8")
+    assert "DeployLens Diagnostic Report" in content
+    assert "System information" in content
+    assert "HTML report saved to:" in capsys.readouterr().out
